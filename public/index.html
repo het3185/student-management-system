@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPulse — Student Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">CP</div>
+        <div>
+          <h1>CampusPulse SMS</h1>
+          <p class="subtitle">Dynamic Student Management System</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="exportCsvBtn" class="btn btn-secondary" type="button">Export CSV</button>
+        <button id="resetDemoBtn" class="btn btn-ghost" type="button">Reset Demo Data</button>
+        <button id="addStudentBtn" class="btn btn-primary" type="button">+ Add Student</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="stats-grid" aria-label="Student Summary Metrics">
+        <article class="stat-card">
+          <span class="stat-label">Total Students</span>
+          <strong class="stat-value" id="statTotal">—</strong>
+          <span class="stat-meta" id="statDepartmentsCount">Across all departments</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Active Enrollment</span>
+          <strong class="stat-value stat-accent" id="statActive">—</strong>
+          <span class="stat-meta" id="statProbation">0 on probation</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Average GPA</span>
+          <strong class="stat-value" id="statGpa">—</strong>
+          <span class="stat-meta">4.00 scale</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Avg Attendance</span>
+          <strong class="stat-value" id="statAttendance">—</strong>
+          <span class="stat-meta">Current semester</span>
+        </article>
+      </section>
+
+      <section class="panel controls-panel" aria-label="Search and Filters">
+        <div class="search-box">
+          <label for="searchInput" class="sr-only">Search students</label>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search by name, ID, email, or department..."
+            autocomplete="off"
+          />
+        </div>
+        <div class="filter-group">
+          <select id="departmentFilter" aria-label="Filter by department">
+            <option value="All">All Departments</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Data Science">Data Science</option>
+            <option value="Electrical Engineering">Electrical Engineering</option>
+            <option value="Mechanical Engineering">Mechanical Engineering</option>
+            <option value="Business Analytics">Business Analytics</option>
+            <option value="Civil Engineering">Civil Engineering</option>
+          </select>
+          <select id="yearFilter" aria-label="Filter by academic year">
+            <option value="All">All Years</option>
+            <option value="1st Year">1st Year</option>
+            <option value="2nd Year">2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year">4th Year</option>
+          </select>
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="All">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Probation">Probation</option>
+            <option value="On Leave">On Leave</option>
+            <option value="Graduated">Graduated</option>
+          </select>
+          <select id="sortSelect" aria-label="Sort students">
+            <option value="recent">Sort: Default</option>
+            <option value="name-asc">Name (A–Z)</option>
+            <option value="gpa-desc">GPA (High–Low)</option>
+            <option value="attendance-desc">Attendance (High–Low)</option>
+            <option value="id-asc">Student ID</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="panel table-panel" aria-label="Student Directory">
+        <div class="table-header">
+          <h2>Student Directory <span id="resultCount" class="count-pill">0</span></h2>
+          <span class="api-status" id="apiStatus">Connected</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Name &amp; Email</th>
+                <th>Department</th>
+                <th>Year</th>
+                <th>GPA</th>
+                <th>Attendance</th>
+                <th>Status</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsBody">
+              <tr>
+                <td colspan="8" class="empty-cell">Loading student records...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Student Modal -->
+  <div id="studentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add Student</h3>
+        <button id="closeModalBtn" class="icon-btn" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="studentForm" novalidate>
+        <input type="hidden" id="editingId" />
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="studentName">Full Name *</label>
+            <input id="studentName" name="name" type="text" required placeholder="e.g. Priya Nair" />
+          </div>
+          <div class="form-field">
+            <label for="studentEmail">Email Address *</label>
+            <input id="studentEmail" name="email" type="email" required placeholder="priya.nair@university.edu" />
+          </div>
+          <div class="form-field">
+            <label for="studentDepartment">Department *</label>
+            <select id="studentDepartment" name="department" required>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Data Science">Data Science</option>
+              <option value="Electrical Engineering">Electrical Engineering</option>
+              <option value="Mechanical Engineering">Mechanical Engineering</option>
+              <option value="Business Analytics">Business Analytics</option>
+              <option value="Civil Engineering">Civil Engineering</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="studentYear">Academic Year *</label>
+            <select id="studentYear" name="year" required>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="studentGpa">GPA (0.00 – 4.00) *</label>
+            <input id="studentGpa" name="gpa" type="number" step="0.01" min="0" max="4" required value="3.50" />
+          </div>
+          <div class="form-field">
+            <label for="studentAttendance">Attendance (%) *</label>
+            <input id="studentAttendance" name="attendance" type="number" min="0" max="100" required value="90" />
+          </div>
+          <div class="form-field">
+            <label for="studentStatus">Status *</label>
+            <select id="studentStatus" name="status" required>
+              <option value="Active">Active</option>
+              <option value="Probation">Probation</option>
+              <option value="On Leave">On Leave</option>
+              <option value="Graduated">Graduated</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="studentEnrolledAt">Enrollment Date</label>
+            <input id="studentEnrolledAt" name="enrolledAt" type="date" />
+          </div>
+        </div>
+        <p id="formError" class="form-error hidden" role="alert"></p>
+        <div class="modal-footer">
+          <button id="cancelModalBtn" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="saveStudentBtn" class="btn btn-primary" type="submit">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
